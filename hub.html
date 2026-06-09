@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baby John & Bonu - Master Hub 💕</title>
+<meta name="theme-color" content="#FF6B9D">
+<meta name="description" content="Baby John & Bonu - Private Love Hub">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --spider-red:#E63946;
+  --spider-purple:#7B2FBE;
+  --gwen-pink:#FF6B9D;
+  --cyan:#00d4ff;
+  --lime:#00ff88;
+  --bg:#080810;
+}
+
+html,body{height:100%;background:var(--bg);color:#fff;font-family:'Comic Neue',cursive;overflow-x:hidden;}
+
+/* LOCK SCREEN */
+#lock-screen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d0020,#1a0040);animation:lockPulse 2s ease-in-out infinite;}
+@keyframes lockPulse{0%,100%{opacity:0.95;}50%{opacity:1;}}
+
+.lock-container{text-align:center;background:rgba(0,0,0,0.5);padding:3rem 2rem;border-radius:20px;border:3px solid var(--gwen-pink);box-shadow:0 0 50px var(--gwen-pink)88;}
+
+.lock-title{font-size:2.5rem;color:var(--gwen-pink);margin-bottom:1rem;text-shadow:0 0 20px var(--gwen-pink);}
+
+.lock-subtitle{font-size:1rem;color:var(--cyan);margin-bottom:2rem;}
+
+.pin-display{display:flex;justify-content:center;gap:10px;margin:2rem 0;min-height:50px;}
+
+.pin-dot{width:40px;height:40px;border-radius:50%;border:3px solid var(--cyan);background:transparent;transition:all 0.3s;font-size:1.5rem;display:flex;align-items:center;justify-content:center;color:var(--gwen-pink);}
+
+.pin-dot.filled{background:var(--gwen-pink);box-shadow:0 0 15px var(--gwen-pink);}
+
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2rem 0;}
+
+.pin-btn{padding:15px;border:2px solid var(--cyan);background:transparent;color:var(--cyan);border-radius:10px;cursor:pointer;font-size:1.3rem;font-weight:bold;transition:all 0.2s;font-family:'Comic Neue',cursive;}
+
+.pin-btn:hover{background:var(--cyan);color:#000;transform:scale(1.05);}
+
+.pin-btn.delete{grid-column:3;background:var(--spider-red);color:#fff;border-color:var(--spider-red);}
+
+.pin-btn.delete:hover{background:#ff4757;transform:scale(1.05);}
+
+.error-msg{color:var(--spider-red);font-size:0.9rem;margin-top:1rem;min-height:25px;}
+
+/* MAIN APP */
+#main-app{display:none;}
+
+.app-container{min-height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);padding:10px;}
+
+.header{background:linear-gradient(135deg,var(--spider-purple),var(--gwen-pink));padding:1.5rem;border-radius:15px;margin-bottom:1rem;box-shadow:0 0 30px var(--gwen-pink)44;display:flex;justify-content:space-between;align-items:center;}
+
+.header-title{font-size:1.8rem;color:#fff;text-shadow:0 0 10px rgba(0,0,0,0.5);}
+
+.header-date{font-size:0.9rem;background:rgba(255,255,255,0.2);padding:5px 15px;border-radius:20px;color:#fff;}
+
+.nav-tabs{display:flex;gap:10px;margin-bottom:1rem;overflow-x:auto;padding:10px 0;flex-wrap:wrap;}
+
+.nav-btn{padding:10px 20px;border:2px solid var(--cyan);background:transparent;color:var(--cyan);border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:bold;transition:all 0.3s;font-family:'Comic Neue',cursive;white-space:nowrap;}
+
+.nav-btn:hover,.nav-btn.active{background:var(--gwen-pink);color:#000;border-color:var(--gwen-pink);}
+
+.section{display:none;animation:fadeIn 0.5s ease-in;}
+
+.section.active{display:block;}
+
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* CONTENT GRID */
+.content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-bottom:1rem;}
+
+.card{background:linear-gradient(135deg,#1e3a5f,#2a5298);border:2px solid var(--gwen-pink);border-radius:15px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;box-shadow:0 0 20px var(--gwen-pink)33;}
+
+.card:hover{transform:translateY(-8px);box-shadow:0 0 40px var(--gwen-pink)66;border-color:var(--lime);}
+
+.card-title{font-size:1.3rem;color:var(--lime);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;}
+
+.card-emoji{font-size:2.5rem;margin:10px 0;}
+
+.card-desc{font-size:0.9rem;color:var(--cyan);opacity:0.8;}
+
+/* DAY COUNTER */
+.counter-box{background:linear-gradient(135deg,#ff6b9d44,#7b2fbe44);border:3px solid var(--gwen-pink);border-radius:15px;padding:2rem;text-align:center;margin-bottom:1rem;box-shadow:0 0 30px var(--gwen-pink)55;animation:counterPulse 2s ease-in-out infinite;}
+
+@keyframes counterPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.02);}}
+
+.counter-label{font-size:1rem;color:var(--cyan);margin-bottom:1rem;}
+
+.counter-number{font-size:4rem;color:var(--gwen-pink);font-weight:bold;text-shadow:0 0 20px var(--gwen-pink);font-family:'Bangers',cursive;}
+
+.counter-text{font-size:1.2rem;color:var(--lime);margin-top:1rem;}
+
+/* GAMES */
+.game-container{background:linear-gradient(135deg,#1e3a5f,#2a5298);border:2px solid var(--lime);border-radius:15px;padding:2rem;margin-bottom:1rem;}
+
+.game-title{font-size:1.5rem;color:var(--lime);margin-bottom:1rem;}
+
+.game-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0;}
+
+.game-btn{padding:20px;background:linear-gradient(135deg,var(--cyan),var(--gwen-pink));border:none;border-radius:10px;cursor:pointer;font-size:1.2rem;font-weight:bold;transition:all 0.2s;color:#000;font-family:'Comic Neue',cursive;}
+
+.game-btn:hover{transform:scale(1.05);box-shadow:0 0 15px rgba(255,107,157,0.5);}
+
+.game-result{background:rgba(0,212,255,0.1);border:2px solid var(--cyan);border-radius:10px;padding:1rem;margin-top:1rem;text-align:center;color:var(--lime);font-size:1.1rem;}
+
+/* EDITOR */
+.editor-container{background:linear-gradient(135deg,#1e3a5f,#2a5298);border:2px solid var(--lime);border-radius:15px;padding:1.5rem;margin-bottom:1rem;}
+
+.editor-toolbar{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap;}
+
+.editor-btn{padding:8px 15px;background:var(--gwen-pink);color:#000;border:none;border-radius:6px;cursor:pointer;font-weight:bold;transition:all 0.2s;font-family:'Comic Neue',cursive;}
+
+.editor-btn:hover{transform:scale(1.05);box-shadow:0 0 10px var(--gwen-pink);}
+
+.editor-area{width:100%;min-height:200px;background:#000;color:var(--lime);border:2px solid var(--cyan);border-radius:10px;padding:1rem;font-family:'Courier New',monospace;resize:vertical;}
+
+/* SPOTIFY */
+.spotify-container{background:linear-gradient(135deg,#1e3a5f,#2a5298);border:2px solid var(--lime);border-radius:15px;padding:1.5rem;margin-bottom:1rem;}
+
+.spotify-embed{width:100%;height:400px;border-radius:10px;border:2px solid var(--cyan);}
+
+/* INSTAGRAM & PINTEREST */
+.feed-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:1rem;}
+
+.feed-item{background:linear-gradient(135deg,#ff6b9d44,#7b2fbe44);border:2px solid var(--gwen-pink);border-radius:10px;padding:15px;text-align:center;cursor:pointer;transition:all 0.3s;}
+
+.feed-item:hover{transform:scale(1.05);box-shadow:0 0 20px var(--gwen-pink);}
+
+.feed-emoji{font-size:3rem;margin:1rem 0;}
+
+.feed-text{color:var(--lime);font-size:0.9rem;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .header{flex-direction:column;gap:1rem;}
+  .nav-tabs{justify-content:center;}
+  .counter-number{font-size:3rem;}
+  .game-board{grid-template-columns:repeat(2,1fr);}
+}
+
+/* LOGOUT */
+.logout-btn{position:fixed;bottom:20px;right:20px;padding:15px 25px;background:var(--spider-red);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:bold;font-size:1rem;z-index:1000;transition:all 0.3s;font-family:'Comic Neue',cursive;}
+
+.logout-btn:hover{transform:scale(1.05);box-shadow:0 0 20px var(--spider-red);}
+
+.falling-hearts{position:fixed;pointer-events:none;z-index:1;}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div class="lock-container">
+    <div class="lock-title">🔐 BABY JOHN & BONU</div>
+    <div class="lock-subtitle">Enter Passcode to Unlock</div>
+    
+    <div class="pin-display" id="pin-display"></div>
+    
+    <div class="pin-pad" id="pin-pad"></div>
+    
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <div class="app-container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-title">💕 BABY JOHN & BONU 💕</div>
+      <div class="header-date" id="current-date"></div>
+    </div>
+
+    <!-- NAV TABS -->
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="showSection('home')">🏠 HOME</button>
+      <button class="nav-btn" onclick="showSection('counter')">📅 COUNTER</button>
+      <button class="nav-btn" onclick="showSection('games')">🎮 GAMES</button>
+      <button class="nav-btn" onclick="showSection('clock')">⏰ CLOCK</button>
+      <button class="nav-btn" onclick="showSection('editor')">🎨 EDITOR</button>
+      <button class="nav-btn" onclick="showSection('spotify')">🎵 MUSIC</button>
+      <button class="nav-btn" onclick="showSection('social')">📸 SOCIAL</button>
+      <button class="nav-btn" onclick="showSection('messages')">💬 MESSAGES</button>
+    </div>
+
+    <!-- HOME SECTION -->
+    <div id="home" class="section active">
+      <div class="content-grid">
+        <div class="card" onclick="showSection('counter')">
+          <div class="card-emoji">📅</div>
+          <div class="card-title">Days Together</div>
+          <div class="card-desc">Count our love</div>
+        </div>
+        <div class="card" onclick="showSection('games')">
+          <div class="card-emoji">🎮</div>
+          <div class="card-title">Games</div>
+          <div class="card-desc">Play & have fun</div>
+        </div>
+        <div class="card" onclick="showSection('clock')">
+          <div class="card-emoji">⏰</div>
+          <div class="card-title">World Clock</div>
+          <div class="card-desc">Time zones</div>
+        </div>
+        <div class="card" onclick="showSection('editor')">
+          <div class="card-emoji">🎨</div>
+          <div class="card-title">Photo Editor</div>
+          <div class="card-desc">Edit & create</div>
+        </div>
+        <div class="card" onclick="showSection('spotify')">
+          <div class="card-emoji">🎵</div>
+          <div class="card-title">Music</div>
+          <div class="card-desc">Our playlist</div>
+        </div>
+        <div class="card" onclick="showSection('social')">
+          <div class="card-emoji">📸</div>
+          <div class="card-title">Social</div>
+          <div class="card-desc">Insta & Pinterest</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUNTER SECTION -->
+    <div id="counter" class="section">
+      <div class="counter-box">
+        <div class="counter-label">Days We've Been Together 💕</div>
+        <div class="counter-number" id="days-counter">0</div>
+        <div class="counter-text">And counting forever...</div>
+        <div style="font-size:0.9rem;color:var(--cyan);margin-top:1rem;">Started: 08 March 2026</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#ff6b9d44,#7b2fbe44);border:2px solid var(--gwen-pink);border-radius:15px;padding:1.5rem;text-align:center;">
+        <div style="font-size:1.3rem;color:var(--lime);margin-bottom:1rem;">✨ Love Milestone ✨</div>
+        <div id="milestone-text" style="font-size:1rem;color:var(--cyan);">Every day with you is special</div>
+      </div>
+    </div>
+
+    <!-- GAMES SECTION -->
+    <div id="games" class="section">
+      <div class="game-container">
+        <div class="game-title">💕 Love Quiz</div>
+        <div id="quiz-content"></div>
+      </div>
+      <div class="game-container">
+        <div class="game-title">🎲 Lucky Number Game</div>
+        <button class="game-btn" onclick="playLuckyGame()" style="width:100%;margin:1rem 0;">SPIN THE WHEEL 🎡</button>
+        <div id="lucky-result" class="game-result" style="display:none;"></div>
+      </div>
+      <div class="game-container">
+        <div class="game-title">🎯 Memory Match</div>
+        <div class="game-board" id="memory-board"></div>
+        <div id="memory-result" class="game-result" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- CLOCK SECTION -->
+    <div id="clock" class="section">
+      <iframe src="clock.html" style="width:100%;height:800px;border:none;border-radius:15px;"></iframe>
+    </div>
+
+    <!-- EDITOR SECTION -->
+    <div id="editor" class="section">
+      <div class="editor-container">
+        <div style="font-size:1.3rem;color:var(--lime);margin-bottom:1rem;">✏️ Photo & Text Editor</div>
+        <div class="editor-toolbar">
+          <button class="editor-btn" onclick="editorUndo()">↶ Undo</button>
+          <button class="editor-btn" onclick="editorClear()">🗑️ Clear</button>
+          <button class="editor-btn" onclick="editorSave()">💾 Save</button>
+          <input type="color" id="color-picker" value="#FF6B9D" style="width:50px;height:40px;border:none;border-radius:6px;cursor:pointer;">
+          <input type="range" id="size-picker" min="1" max="50" value="3" style="width:100px;">
+        </div>
+        <canvas id="editor-canvas" class="editor-area" width="800" height="400" style="cursor:crosshair;"></canvas>
+      </div>
+    </div>
+
+    <!-- SPOTIFY SECTION -->
+    <div id="spotify" class="section">
+      <div class="spotify-container">
+        <div style="font-size:1.3rem;color:var(--lime);margin-bottom:1rem;">🎵 Our Playlist</div>
+        <iframe class="spotify-embed" src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ52sBAvQzlC5" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <!-- SOCIAL SECTION -->
+    <div id="social" class="section">
+      <div style="margin-bottom:2rem;">
+        <div style="font-size:1.3rem;color:var(--lime);margin-bottom:1rem;">📸 Instagram Feed</div>
+        <div class="feed-container">
+          <div class="feed-item">
+            <div class="feed-emoji">📸</div>
+            <div class="feed-text">Follow our love story on Instagram</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-emoji">💕</div>
+            <div class="feed-text">Share your moments</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-emoji">✨</div>
+            <div class="feed-text">Create memories</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:1.3rem;color:var(--lime);margin-bottom:1rem;">📌 Pinterest Mood Board</div>
+        <div class="feed-container">
+          <div class="feed-item">
+            <div class="feed-emoji">🎨</div>
+            <div class="feed-text">Design inspiration</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-emoji">💍</div>
+            <div class="feed-text">Dream goals</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-emoji">🌹</div>
+            <div class="feed-text">Romance ideas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES SECTION -->
+    <div id="messages" class="section">
+      <div style="background:linear-gradient(135deg,#ff6b9d44,#7b2fbe44);border:2px solid var(--gwen-pink);border-radius:15px;padding:2rem;text-align:center;">
+        <div style="font-size:2rem;color:var(--gwen-pink);margin-bottom:1rem;">💌 Love Messages</div>
+        <div id="love-message" style="font-size:1.2rem;color:var(--cyan);line-height:1.8;min-height:100px;"></div>
+        <button class="game-btn" onclick="nextMessage()" style="margin-top:1rem;">Next Message →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGOUT BUTTON -->
+  <button class="logout-btn" onclick="logout()">🔓 Logout</button>
+</div>
+
+<script>
+const CORRECT_PIN = '1726';
+const SPECIAL_DATE = new Date('2026-03-08');
+let currentPin = '';
+let gameState = {memoryFlipped: []};
+
+const loveMessages = [
+  "In every spider-verse, I choose you 🕷️💕",
+  "Forever starts with you, my love ✨",
+  "You are my greatest adventure 🌟",
+  "With you, every moment is magical 💫",
+  "I love you more than words can say 💕",
+  "You make my heart skip a beat ❤️",
+  "Together, we are unstoppable 💪",
+  "You are my favorite person 👑",
+  "My love for you grows every day 📈💕",
+  "You are the best thing that happened to me 🌹"
+];
+
+let currentMessageIndex = 0;
+
+// PIN PAD SETUP
+function setupPinPad() {
+  const pad = document.getElementById('pin-pad');
+  const display = document.getElementById('pin-display');
+  
+  for(let i = 1; i <= 9; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'pin-btn';
+    btn.textContent = i;
+    btn.onclick = () => addPin(i);
+    pad.appendChild(btn);
+  }
+  
+  const zeroBtn = document.createElement('button');
+  zeroBtn.className = 'pin-btn';
+  zeroBtn.textContent = '0';
+  zeroBtn.style.gridColumn = '2';
+  zeroBtn.onclick = () => addPin(0);
+  pad.appendChild(zeroBtn);
+  
+  const deleteBtn = document.createElement('button');
+  deleteBtn.className = 'pin-btn delete';
+  deleteBtn.textContent = '⌫';
+  deleteBtn.onclick = deletePin;
+  pad.appendChild(deleteBtn);
+}
+
+function addPin(num) {
+  if(currentPin.length < 4) {
+    currentPin += num;
+    updatePinDisplay();
+  }
+}
+
+function deletePin() {
+  currentPin = currentPin.slice(0,-1);
+  updatePinDisplay();
+}
+
+function updatePinDisplay() {
+  const display = document.getElementById('pin-display');
+  display.innerHTML = '';
+  for(let i = 0; i < 4; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'pin-dot' + (i < currentPin.length ? ' filled' : '');
+    dot.textContent = i < currentPin.length ? '●' : '';
+    display.appendChild(dot);
+  }
+  
+  if(currentPin.length === 4) {
+    checkPin();
+  }
+}
+
+function checkPin() {
+  if(currentPin === CORRECT_PIN) {
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'block';
+    initApp();
+  } else {
+    document.getElementById('error-msg').textContent = '❌ Wrong PIN! Try again';
+    currentPin = '';
+    setTimeout(updatePinDisplay, 1000);
+  }
+}
+
+function initApp() {
+  updateDate();
+  updateCounter();
+  initQuiz();
+  initMemoryGame();
+  initEditor();
+  nextMessage();
+}
+
+function updateDate() {
+  const now = new Date();
+  const options = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('current-date').textContent = now.toLocaleDateString('en-US',options);
+}
+
+function updateCounter() {
+  const now = new Date();
+  const diff = Math.floor((now - SPECIAL_DATE) / (1000*60*60*24));
+  document.getElementById('days-counter').textContent = diff;
+  
+  if(diff % 10 === 0 && diff > 0) {
+    document.getElementById('milestone-text').textContent = `🎉 ${diff} DAYS OF LOVE! 🎉`;
+  } else {
+    document.getElementById('milestone-text').textContent = `Every day with you is special ✨`;
+  }
+  
+  setTimeout(updateCounter, 86400000); // Update daily
+}
+
+function showSection(sectionId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function initQuiz() {
+  const quizQuestions = [
+    {q: "How many days have we been together?",a: document.getElementById('days-counter').textContent},
+    {q: "What's our special date?",a: "08 March 2026"},
+    {q: "Our love theme?",a: "Spider-Verse"}
+  ];
+  
+  let html = '';
+  quizQuestions.forEach((q,i) => {
+    html += `<div style="margin:1rem 0;"><div style="color:var(--cyan);margin-bottom:0.5rem;">${q.q}</div><button class="game-btn" onclick="alert('Answer: ${q.a}')" style="width:100%;">Show Answer</button></div>`;
+  });
+  document.getElementById('quiz-content').innerHTML = html;
+}
+
+function playLuckyGame() {
+  const lucky = Math.floor(Math.random()*100) + 1;
+  const result = document.getElementById('lucky-result');
+  result.style.display = 'block';
+  result.textContent = `🎡 Your lucky number: ${lucky} 💕 The universe says: ${lucky % 2 === 0 ? 'Love is on your side 💕' : 'Take a chance 🌟'}`;
+}
+
+function initMemoryGame() {
+  const board = document.getElementById('memory-board');
+  const emojis = ['💕','💕','🎀','🎀','🌹','🌹','✨','✨','💫','💫'];
+  const shuffled = emojis.sort(() => Math.random()-0.5);
+  
+  shuffled.forEach((emoji,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'game-btn';
+    btn.textContent = '?';
+    btn.dataset.emoji = emoji;
+    btn.dataset.index = i;
+    btn.onclick = () => flipCard(btn);
+    board.appendChild(btn);
+  });
+}
+
+function flipCard(btn) {
+  if(btn.textContent !== '?') return;
+  btn.textContent = btn.dataset.emoji;
+  gameState.memoryFlipped.push(btn);
+  
+  if(gameState.memoryFlipped.length === 2) {
+    setTimeout(checkMatch, 500);
+  }
+}
+
+function checkMatch() {
+  const [card1,card2] = gameState.memoryFlipped;
+  if(card1.dataset.emoji === card2.dataset.emoji) {
+    gameState.memoryFlipped = [];
+  } else {
+    card1.textContent = '?';
+    card2.textContent = '?';
+    gameState.memoryFlipped = [];
+  }
+}
+
+function initEditor() {
+  const canvas = document.getElementById('editor-canvas');
+  const ctx = canvas.getContext('2d');
+  let isDrawing = false;
+  
+  canvas.addEventListener('mousedown',() => isDrawing = true);
+  canvas.addEventListener('mouseup',() => isDrawing = false);
+  canvas.addEventListener('mousemove',(e) => {
+    if(!isDrawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    ctx.strokeStyle = document.getElementById('color-picker').value;
+    ctx.lineWidth = document.getElementById('size-picker').value;
+    ctx.lineTo(x,y);
+    ctx.stroke();
+  });
+}
+
+function editorUndo() { alert('Undo feature coming soon!'); }
+function editorClear() { document.getElementById('editor-canvas').getContext('2d').clearRect(0,0,800,400); }
+function editorSave() { alert('Drawing saved! Download coming soon 📸'); }
+
+function nextMessage() {
+  document.getElementById('love-message').textContent = loveMessages[currentMessageIndex];
+  currentMessageIndex = (currentMessageIndex + 1) % loveMessages.length;
+}
+
+function logout() {
+  if(confirm('Are you sure you want to logout? 🔐')) {
+    currentPin = '';
+    document.getElementById('lock-screen').style.display = 'flex';
+    document.getElementById('main-app').style.display = 'none';
+    updatePinDisplay();
+  }
+}
+
+// Initialize on load
+setupPinPad();
+updatePinDisplay();
+</script>
+</body>
+</html>

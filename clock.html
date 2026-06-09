@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Timezone Digital Clock 🕐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:'Arial',sans-serif;
+  color:#fff;
+  padding:20px;
+}
+
+.container{
+  max-width:1200px;
+  width:100%;
+}
+
+.title{
+  text-align:center;
+  font-size:2.5rem;
+  margin-bottom:1rem;
+  text-shadow:0 0 20px rgba(0,255,255,0.5);
+  font-weight:bold;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:1rem;
+  margin-bottom:2rem;
+  color:#00d4ff;
+  opacity:0.8;
+}
+
+.clocks-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+  margin-bottom:2rem;
+}
+
+.clock-card{
+  background:linear-gradient(135deg,#1e3a5f,#2a5298);
+  border:3px solid #00d4ff;
+  border-radius:15px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 0 30px rgba(0,212,255,0.3);
+  transition:all 0.3s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.clock-card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 0 50px rgba(0,212,255,0.6);
+  border-color:#00ff88;
+}
+
+.clock-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:radial-gradient(circle at top right,rgba(0,255,136,0.1),transparent);
+  pointer-events:none;
+}
+
+.timezone-name{
+  font-size:1.3rem;
+  font-weight:bold;
+  margin-bottom:10px;
+  color:#00ff88;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.country{
+  font-size:0.9rem;
+  color:#00d4ff;
+  margin-bottom:15px;
+  opacity:0.8;
+}
+
+.digital-clock{
+  font-size:3rem;
+  font-weight:bold;
+  font-family:'Courier New',monospace;
+  color:#00ff88;
+  text-shadow:0 0 10px #00ff88,0 0 20px #00d4ff;
+  margin:15px 0;
+  letter-spacing:3px;
+}
+
+.ampm{
+  font-size:1.2rem;
+  color:#00d4ff;
+  margin-top:10px;
+}
+
+.date-display{
+  font-size:0.9rem;
+  color:#00d4ff;
+  margin-top:10px;
+  opacity:0.8;
+}
+
+.offset{
+  font-size:0.85rem;
+  color:#00ff88;
+  margin-top:10px;
+  opacity:0.7;
+}
+
+.controls{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin-bottom:2rem;
+  flex-wrap:wrap;
+}
+
+.btn{
+  padding:10px 20px;
+  border:2px solid #00d4ff;
+  background:transparent;
+  color:#00d4ff;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:1rem;
+  transition:all 0.3s ease;
+  text-transform:uppercase;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.btn:hover{
+  background:#00d4ff;
+  color:#1a1a2e;
+  box-shadow:0 0 20px rgba(0,212,255,0.5);
+}
+
+.btn.active{
+  background:#00ff88;
+  color:#1a1a2e;
+  border-color:#00ff88;
+}
+
+.info{
+  text-align:center;
+  font-size:0.9rem;
+  color:#00d4ff;
+  opacity:0.6;
+  margin-top:2rem;
+}
+
+@media(max-width:768px){
+  .title{font-size:2rem;}
+  .digital-clock{font-size:2.5rem;}
+  .clocks-grid{grid-template-columns:1fr;}
+}
+
+@keyframes glow{
+  0%,100%{text-shadow:0 0 10px #00ff88,0 0 20px #00d4ff;}
+  50%{text-shadow:0 0 20px #00ff88,0 0 30px #00d4ff,0 0 40px rgba(0,255,136,0.5);}
+}
+
+.pulsing{animation:glow 2s ease-in-out infinite;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="title">⏰ MULTI-TIMEZONE CLOCK</div>
+  <div class="subtitle">Real-time across the world 🌍</div>
+
+  <div class="controls">
+    <button class="btn active" onclick="show12Hour()">12 HOUR</button>
+    <button class="btn" onclick="show24Hour()">24 HOUR</button>
+    <button class="btn" onclick="addClock()">+ ADD TIMEZONE</button>
+    <button class="btn" onclick="resetClocks()">RESET</button>
+  </div>
+
+  <div class="clocks-grid" id="clocks-grid"></div>
+
+  <div class="info">
+    Last updated: <span id="update-time">just now</span> | All times update in real-time
+  </div>
+</div>
+
+<script>
+let is24Hour = false;
+let timezones = [
+  {tz:'America/New_York',name:'New York',country:'USA'},
+  {tz:'Europe/London',name:'London',country:'UK'},
+  {tz:'Asia/Tokyo',name:'Tokyo',country:'Japan'},
+  {tz:'Asia/Dubai',name:'Dubai',country:'UAE'},
+  {tz:'Australia/Sydney',name:'Sydney',country:'Australia'},
+  {tz:'Asia/Kolkata',name:'India',country:'India'}
+];
+
+function formatTime(date){
+  let h = date.getHours();
+  let m = date.getMinutes();
+  let s = date.getSeconds();
+  let ampm = 'AM';
+  
+  if(!is24Hour){
+    ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+  }
+  
+  h = h.toString().padStart(2,'0');
+  m = m.toString().padStart(2,'0');
+  s = s.toString().padStart(2,'0');
+  
+  return {time:`${h}:${m}:${s}`,ampm};
+}
+
+function getUTCOffset(tz){
+  const formatter = new Intl.DateTimeFormat('en-US',{timeZone:tz});
+  const parts = formatter.formatToParts(new Date());
+  const utcDate = new Date();
+  const tzDate = new Date(utcDate.toLocaleString('en-US',{timeZone:tz}));
+  const offset = (utcDate - tzDate) / 3600000;
+  const sign = offset > 0 ? '+' : '';
+  return `UTC ${sign}${offset.toFixed(1)}`;
+}
+
+function getDateString(tz){
+  const formatter = new Intl.DateTimeFormat('en-US',{
+    timeZone:tz,
+    year:'numeric',
+    month:'short',
+    day:'numeric'
+  });
+  return formatter.format(new Date());
+}
+
+function updateClocks(){
+  const grid = document.getElementById('clocks-grid');
+  grid.innerHTML = '';
+  
+  timezones.forEach((tzData,index) => {
+    const date = new Date(new Date().toLocaleString('en-US',{timeZone:tzData.tz}));
+    const {time,ampm} = formatTime(date);
+    const offset = getUTCOffset(tzData.tz);
+    const dateStr = getDateString(tzData.tz);
+    
+    const card = document.createElement('div');
+    card.className = 'clock-card pulsing';
+    card.innerHTML = `
+      <div class="timezone-name">${tzData.name}</div>
+      <div class="country">${tzData.country}</div>
+      <div class="digital-clock">${time}</div>
+      ${!is24Hour ? `<div class="ampm">${ampm}</div>` : ''}
+      <div class="date-display">${dateStr}</div>
+      <div class="offset">${offset}</div>
+      <button class="btn" style="margin-top:10px;width:100%;font-size:0.8rem;" onclick="removeClock(${index})">REMOVE</button>
+    `;
+    grid.appendChild(card);
+  });
+  
+  document.getElementById('update-time').textContent = new Date().toLocaleTimeString();
+}
+
+function show12Hour(){
+  is24Hour = false;
+  document.querySelectorAll('.btn').forEach((b,i) => {
+    b.classList.toggle('active',i === 0);
+  });
+  updateClocks();
+}
+
+function show24Hour(){
+  is24Hour = true;
+  document.querySelectorAll('.btn').forEach((b,i) => {
+    b.classList.toggle('active',i === 1);
+  });
+  updateClocks();
+}
+
+function addClock(){
+  const allTimezones = [
+    'America/Los_Angeles','America/Chicago','America/Denver',
+    'Europe/Paris','Europe/Berlin','Europe/Moscow',
+    'Asia/Bangkok','Asia/Hong_Kong','Asia/Singapore',
+    'Pacific/Auckland','Pacific/Fiji','Pacific/Honolulu'
+  ];
+  
+  const newTz = allTimezones[Math.floor(Math.random()*allTimezones.length)];
+  const tzName = newTz.split('/')[1].replace(/_/g,' ');
+  
+  timezones.push({tz:newTz,name:tzName,country:'World'});
+  updateClocks();
+}
+
+function removeClock(index){
+  timezones.splice(index,1);
+  if(timezones.length === 0){
+    timezones = [{tz:'UTC',name:'UTC',country:'World'}];
+  }
+  updateClocks();
+}
+
+function resetClocks(){
+  timezones = [
+    {tz:'America/New_York',name:'New York',country:'USA'},
+    {tz:'Europe/London',name:'London',country:'UK'},
+    {tz:'Asia/Tokyo',name:'Tokyo',country:'Japan'},
+    {tz:'Asia/Dubai',name:'Dubai',country:'UAE'},
+    {tz:'Australia/Sydney',name:'Sydney',country:'Australia'},
+    {tz:'Asia/Kolkata',name:'India',country:'India'}
+  ];
+  updateClocks();
+}
+
+// Update every second
+updateClocks();
+setInterval(updateClocks,1000);
+</script>
+</body>
+</html>
